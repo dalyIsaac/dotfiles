@@ -13,6 +13,7 @@ To use in a devcontainer, add the following to your vscode's settings:
 
 ```jsonc
 {
-  "dotfiles.repository": "https://github.com/dalyisaac/dotfiles.git"
+  "dotfiles.repository": "https://github.com/dalyisaac/dotfiles.git",
+  "dev.containers.copyGitConfig": false
 }
 ```
