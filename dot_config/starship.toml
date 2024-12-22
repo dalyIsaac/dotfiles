@@ -1,0 +1,32 @@
+format = '$all'
+
+add_newline = true
+
+[cmd_duration]
+min_time = 0
+show_milliseconds = true
+
+[status]
+style = "red bg:#ffc800"
+symbol = "💣"
+format = '[\[$symbol $status\]]($style) '
+disabled = false
+
+[memory_usage]
+disabled = false
+threshold = 50
+style = "bold white"
+format = "[\\[${ram} ${ram_pct}(|S ${swap} ${swap_pct})\\]]($style) "
+
+[git_status]
+ahead = "⇡${count}"
+diverged = "⇕⇡${ahead_count}⇣${behind_count}"
+behind = "⇣${count}"
+
+[time]
+style = "bold white"
+format = "🕙 [$time]($style) "
+disabled = false
+
+[nodejs]
+symbol = "nodejs "

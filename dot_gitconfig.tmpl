@@ -1,0 +1,16 @@
+[core]
+	editor = code --wait
+[user]
+	name = Isaac Daly
+	email = isaac.daly@outlook.com
+	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC5IpIsKDfqfOh5Zfz5mw2YZFUaZIuJOQ0rdAB6D1T6q
+[commit]
+	gpgsign = true
+[gpg]
+	format = ssh
+
+{{- $codespaces := env "CODESPACES" | not | not -}}
+{{- if not $codespaces }}
+[gpg "ssh"]
+	program = /mnt/c/Users/dalyisaac/AppData/Local/1Password/app/8/op-ssh-sign.exe
+{{- end }}
