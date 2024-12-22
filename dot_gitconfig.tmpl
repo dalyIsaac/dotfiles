@@ -9,8 +9,8 @@
 [gpg]
 	format = ssh
 
-{{- $codespaces := env "CODESPACES" | not | not -}}
-{{- if not $codespaces }}
+{{- $devcontainers := env "REMOTE_CONTAINERS" | not | not -}}
+{{- if not $devcontainers }}
 [gpg "ssh"]
 	program = /mnt/c/Users/dalyisaac/AppData/Local/1Password/app/8/op-ssh-sign.exe
 {{- end }}
