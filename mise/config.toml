@@ -1,0 +1,19 @@
+# Global mise config. install.sh links this to ~/.config/mise/config.toml.
+
+[settings]
+lockfile = true
+
+[tools]
+fzf = "0.77.0"
+
+[bootstrap.packages]
+"apt:zsh" = "latest"
+
+[bootstrap.repos]
+"~/.zsh/pure" = { url = "https://github.com/sindresorhus/pure.git", ref = "v1.28.5" }
+"~/.zsh/zsh-autosuggestions" = { url = "https://github.com/zsh-users/zsh-autosuggestions.git", ref = "v0.7.1" }
+"~/.zsh/zsh-syntax-highlighting" = { url = "https://github.com/zsh-users/zsh-syntax-highlighting.git", ref = "0.8.0" }
+
+[dotfiles]
+"~/.zshrc" = { source = "~/.dotfiles/dotfiles/zshrc" }
+"~/.gitconfig" = { source = "~/.dotfiles/dotfiles/gitconfig.tera", mode = "template" }

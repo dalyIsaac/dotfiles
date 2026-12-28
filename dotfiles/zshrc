@@ -1,4 +1,7 @@
-export PATH=$HOME/bin:/usr/local/bin:$PATH
+export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
+
+# Tools and their versions come from ~/.config/mise/config.toml
+eval "$(mise activate zsh)"
 
 # History
 HISTFILE=~/.zsh_history
@@ -15,9 +18,9 @@ zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 
 # Ctrl-R history search, Ctrl-T file search, **<Tab> fuzzy completion
-[ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+source <(fzf --zsh)
 
-# Pure prompt and plugins are installed by .chezmoiexternal.toml
+# Pure prompt and plugins are cloned by mise bootstrap
 fpath+=("$HOME/.zsh/pure")
 autoload -U promptinit && promptinit
 PURE_GIT_PULL=0

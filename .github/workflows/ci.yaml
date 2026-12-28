@@ -14,5 +14,12 @@ jobs:
     steps:
       - uses: actions/checkout@v2
       - run: ./install.sh
-      - name: chezmoi data
-        run: '"$HOME/.local/bin/chezmoi" data'
+      - name: check the shell loads
+        run: |
+          zsh -ic '
+            [[ $prompt_theme == pure ]] &&
+            [[ $(fzf --version) == 0.77.0* ]] &&
+            (( $+functions[fzf-history-widget] && $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] ))
+          '
+      - name: install again
+        run: ./install.sh

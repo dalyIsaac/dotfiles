@@ -1,13 +1,23 @@
 # dotfiles
 
-[chezmoi](https://www.chezmoi.io/) managed dotfiles.
+Dotfiles and tool versions managed with [mise](https://mise.jdx.dev/).
 
 To install, run:
 
 ```shell
-$GITHUB_USERNAME=dalyisaac
-sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply $GITHUB_USERNAME
+git clone https://github.com/dalyisaac/dotfiles.git ~/.dotfiles
+~/.dotfiles/install.sh
 ```
+
+This replaces existing files such as `~/.zshrc`, keeping backups.
+
+- `mise/config.toml` lists the tools, system packages, zsh plugins and dotfiles.
+- `mise/mise.lock` records the exact download and checksum of each tool.
+- `dotfiles/` holds the files themselves.
+
+To change a tool's version, edit `mise/config.toml`, run `mise lock --global`,
+then `mise install`. To change a plugin's version, edit its `ref` and run
+`mise bootstrap`.
 
 To use in a devcontainer, add the following to your vscode's settings:
 
