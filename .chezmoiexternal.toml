@@ -1,0 +1,5 @@
+[".zsh/pure"]
+    type = "archive"
+    url = "https://github.com/sindresorhus/pure/archive/refs/tags/v1.28.5.tar.gz"
+    stripComponents = 1
+    exact = true
