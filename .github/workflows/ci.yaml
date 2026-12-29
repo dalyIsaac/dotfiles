@@ -23,8 +23,10 @@ jobs:
             [[ $(node --version) == "v$(mise config get -f mise/config.toml tools.node)" ]] &&
             (( $+functions[fzf-history-widget] && $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] ))
           '
-      - name: check podman is installed
-        run: podman --version
+      - name: check podman and podman-compose are installed
+        run: |
+          podman --version
+          podman-compose --version
       - name: check the git config and login shell
         run: |
           test -f "$HOME/.gitconfig"
@@ -50,8 +52,10 @@ jobs:
             [[ $(node --version) == "v$(mise config get -f mise/config.toml tools.node)" ]] &&
             (( $+functions[fzf-history-widget] && $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] ))
           '
-      - name: check podman is installed
-        run: podman --version
+      - name: check podman and podman-compose are installed
+        run: |
+          podman --version
+          podman-compose --version
       - name: check the git config and login shell
         run: |
           [[ $(git config --file "$HOME/.gitconfig" --get gpg.ssh.program) == */op-ssh-sign-wsl.exe ]]
