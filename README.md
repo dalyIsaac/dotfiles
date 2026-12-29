@@ -1,35 +1,109 @@
 # dotfiles
 
-Dotfiles and tool versions managed with [mise](https://mise.jdx.dev/).
+zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets
+Ubuntu on WSL and dev containers.
 
-To install, run:
+Installs zsh with the Pure prompt, autosuggestions and syntax highlighting, plus
+fzf, and configures git to sign commits with an SSH key.
+
+## Install
+
+Requires `git` and `curl` or `wget`.
+
+Use an interactive terminal; apt and `chsh` may prompt for a password.
 
 ```shell
 git clone https://github.com/dalyisaac/dotfiles.git ~/.dotfiles
 ~/.dotfiles/install.sh
 ```
 
-This replaces existing files such as `~/.zshrc`, keeping backups, and makes zsh
-your login shell, which may ask for your password. An existing `~/.gitconfig` is
-copied to `~/.gitconfig.bak.*` if the install changes it. Running
-`mise bootstrap` yourself overwrites it without a copy.
-Add `--skip user` when you run it, to leave your login shell alone.
+Open a new terminal to start using zsh.
 
-- `mise/config.toml` lists the tools, system packages, zsh plugins and dotfiles.
-- `mise/mise.lock` records the exact download and checksum of each tool.
-- `dotfiles/` holds the files themselves.
+WSL signing requires 1Password for Windows 8.11.18+ with its
+[SSH agent](https://developer.1password.com/docs/ssh/integrations/wsl/) enabled.
 
-To change a tool's version, edit `mise/config.toml`, run `mise lock --global`,
-then `mise install`. To change a plugin's version, edit its `ref` and run
-`mise bootstrap --skip user`.
+## Side effects
 
-To upgrade mise itself, change `MISE_VERSION` in `install.sh` and run it again.
+| Path | Effect | Previous file |
+|---|---|---|
+| `~/.zshrc` | symlink to `dotfiles/zshrc` | `~/.local/state/mise/dotfiles-backups/` |
+| `~/.gitconfig` | rendered from template | `~/.gitconfig.bak.*`, if changed |
+| `~/.config/mise/{config.toml,mise.lock}` | symlinks into the repo | `*.bak` |
+| `~/.local/bin/mise` | installed or replaced to match the pin | none |
+| `~/.dotfiles` | symlink to the repo, if cloned elsewhere | n/a |
+| Login shell | set to zsh; failure is non-fatal | n/a |
 
-To use in a devcontainer, add the following to your vscode's settings:
+## Updating a machine
 
-```jsonc
-{
-  "dotfiles.repository": "https://github.com/dalyisaac/dotfiles.git",
-  "dev.containers.copyGitConfig": false
-}
+```shell
+git -C ~/.dotfiles pull
+~/.dotfiles/install.sh
 ```
+
+## Changing the setup
+
+Edit the files in `~/.dotfiles`, apply them as described below, then commit and
+push.
+
+### Shell config
+
+Edit `dotfiles/zshrc`. `~/.zshrc` is a symlink to it, so new shells pick up the
+change.
+
+### Git config
+
+Edit `dotfiles/gitconfig.tera`, then run `install.sh`. `~/.gitconfig` is
+generated from this file, so anything set with `git config --global` is lost on
+the next install.
+
+### Tool versions
+
+To add a tool or change its version:
+
+1. Edit `[tools]` in `mise/config.toml`.
+2. Run `mise lock --global` to update `mise/mise.lock`.
+3. Run `install.sh`.
+4. Commit both files.
+
+### zsh plugins
+
+Change the plugin's `ref` in `mise/config.toml`, then run `install.sh`.
+
+### mise
+
+Change `MISE_VERSION` in `install.sh`, then run it.
+
+### New dotfiles
+
+Add the file to `dotfiles/` and map it in `mise/config.toml`, then run
+`install.sh`:
+
+```toml
+[dotfiles]
+"~/.vimrc" = { source = "~/.dotfiles/dotfiles/vimrc" }
+```
+
+## Key bindings
+
+| Key | Action |
+|---|---|
+| `Ctrl-R` | history search |
+| `Ctrl-T` | file search |
+| `**<Tab>` | fuzzy completion |
+| `Up` / `Down` | prefix history search |
+| `Right` | accept suggestion |
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Terminal opens bash | new login session; in VS Code set `terminal.integrated.defaultProfile.linux` to `zsh`; or `chsh -s "$(command -v zsh)"` |
+| Prompt or plugin missing | rerun `install.sh`, check for clone warnings |
+| Plugin not updating | local changes under `~/.zsh/<plugin>`; it is skipped |
+| Commit signing fails | check the agent: `ssh-add -l` (WSL: `ssh-add.exe -l`) |
+
+## CI
+
+[`ci.yaml`](.github/workflows/ci.yaml) installs in the
+`devcontainers/base:ubuntu` image, checks the shell, git config and login shell,
+then reinstalls. WSL and commit signing are not covered.
