@@ -171,6 +171,14 @@ fi
 # mise config uses it. Its shim otherwise stays on PATH and fails.
 "$mise" prune --yes gh
 
+# Without this, Podman's API tags an image that Docker Compose builds under
+# docker.io, and Weka's dev container CLI can't find it. A drop-in file leaves
+# containers.conf alone.
+containers_dir="${XDG_CONFIG_HOME:-${HOME}/.config}/containers/containers.conf.d"
+mkdir -p "$containers_dir"
+printf '[engine]\ncompat_api_enforce_docker_hub = false\n' \
+  >"${containers_dir}/50-dotfiles.conf"
+
 # Docker Compose talks to Podman through its API socket. Without systemd, as in
 # most containers, there is no service to start it.
 if [ -d /run/systemd/system ]; then
@@ -179,6 +187,10 @@ if [ -d /run/systemd/system ]; then
   # shellcheck disable=SC2086
   systemctl $user_flag enable --now podman.socket ||
     echo "Couldn't start the Podman socket, which podman compose needs." >&2
+  # A running service only reads its config when it starts.
+  # shellcheck disable=SC2086
+  systemctl $user_flag try-restart podman.service ||
+    echo "Couldn't restart the Podman service. Restart WSL to apply its config." >&2
 fi
 
 # On WSL, link gh to Windows' gh, to use its login. A link rather than a shell
