@@ -10,5 +10,5 @@
 	format = ssh
 {% if not env.REMOTE_CONTAINERS and not env.CODESPACES %}
 [gpg "ssh"]
-	program = /mnt/c/Users/dalyisaac/AppData/Local/1Password/app/8/op-ssh-sign.exe
+	program = /mnt/c/Users/dalyisaac/AppData/Local/Microsoft/WindowsApps/op-ssh-sign-wsl.exe
 {% endif %}
