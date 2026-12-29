@@ -28,6 +28,7 @@ jobs:
         run: |
           test -f "$HOME/.gitconfig"
           if git config --file "$HOME/.gitconfig" --get gpg.ssh.program; then exit 1; fi
+          if git config --file "$HOME/.gitconfig" --get credential.helper; then exit 1; fi
           getent passwd "$(id -un)" | grep -q '/zsh$'
       - name: install again
         run: ./install.sh
@@ -53,6 +54,7 @@ jobs:
       - name: check the git config and login shell
         run: |
           [[ $(git config --file "$HOME/.gitconfig" --get gpg.ssh.program) == */op-ssh-sign-wsl.exe ]]
+          [[ $(git config --file "$HOME/.gitconfig" --get credential.helper) == */git-credential-manager.exe ]]
           getent passwd "$(id -un)" | grep -q '/zsh$'
         shell: bash
       - name: install again
