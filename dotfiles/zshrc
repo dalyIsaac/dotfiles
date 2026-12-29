@@ -1,0 +1,53 @@
+export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
+
+# Tools and their versions come from ~/.config/mise/config.toml
+eval "$(mise activate zsh)"
+
+# History
+HISTFILE=~/.zsh_history
+HISTSIZE=50000
+SAVEHIST=10000
+setopt share_history hist_ignore_dups hist_ignore_space
+
+# Emacs-style keys, even if EDITOR is vim
+bindkey -e
+
+# Up and Down search history for what's already typed
+autoload -Uz up-line-or-beginning-search down-line-or-beginning-search
+zle -N up-line-or-beginning-search
+zle -N down-line-or-beginning-search
+bindkey '^[[A' up-line-or-beginning-search '^[OA' up-line-or-beginning-search
+bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
+
+# Home, End, Delete, Ctrl-Left and Ctrl-Right
+bindkey '^[[H' beginning-of-line '^[OH' beginning-of-line '^[[1~' beginning-of-line
+bindkey '^[[F' end-of-line '^[OF' end-of-line '^[[4~' end-of-line
+bindkey '^[[3~' delete-char
+bindkey '^[[1;5D' backward-word '^[[1;5C' forward-word
+
+# Completion: arrow-key menu, lowercase also matches uppercase
+autoload -Uz compinit && compinit
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
+
+# Ctrl-R history search, Ctrl-T file search, **<Tab> fuzzy completion
+(( $+commands[fzf] )) && source <(fzf --zsh)
+
+# Pure prompt and plugins are cloned by mise bootstrap. Each is skipped if its
+# clone failed.
+if [[ -d ~/.zsh/pure ]]; then
+  fpath+=("$HOME/.zsh/pure")
+  autoload -U promptinit && promptinit
+  PURE_GIT_PULL=0
+  prompt pure
+fi
+
+if [[ -r ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
+  source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
+  ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#ff00ff,bg=cyan,bold,underline"
+fi
+
+# Syntax highlighting must be sourced last
+if [[ -r ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
+  source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+fi

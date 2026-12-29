@@ -4,27 +4,80 @@
 # -u: exit on unset variables
 set -eu
 
-if ! chezmoi="$(command -v chezmoi)"; then
-  bin_dir="${HOME}/.local/bin"
-  chezmoi="${bin_dir}/chezmoi"
-  echo "Installing chezmoi to '${chezmoi}'" >&2
-  if command -v curl >/dev/null; then
-    chezmoi_install_script="$(curl -fsSL https://chezmoi.io/get)"
-  elif command -v wget >/dev/null; then
-    chezmoi_install_script="$(wget -qO- https://chezmoi.io/get)"
-  else
-    echo "To install chezmoi, you must have curl or wget installed." >&2
-    exit 1
-  fi
-  sh -c "${chezmoi_install_script}" -- -b "${bin_dir}"
-  unset chezmoi_install_script bin_dir
-fi
+MISE_VERSION="v2026.12.20"
 
 # POSIX way to get script's dir: https://stackoverflow.com/a/29834779/12156188
 script_dir="$(cd -P -- "$(dirname -- "$(command -v -- "$0")")" && pwd -P)"
 
-set -- init --apply --source="${script_dir}"
+mise="${HOME}/.local/bin/mise"
+installed=""
+if [ -x "$mise" ]; then
+  installed="$("$mise" --version 2>/dev/null | awk 'END { print $1 }')"
+fi
 
-echo "Running 'chezmoi $*'" >&2
-# exec: replace current process with chezmoi
-exec "$chezmoi" "$@"
+# Install mise, or replace a copy that doesn't match the pinned version
+if [ "$installed" != "${MISE_VERSION#v}" ]; then
+  echo "Installing mise ${MISE_VERSION} to '${mise}'" >&2
+  if command -v curl >/dev/null; then
+    mise_install_script="$(curl -fsSL https://mise.run)"
+  elif command -v wget >/dev/null; then
+    mise_install_script="$(wget -qO- https://mise.run)"
+  else
+    echo "To install mise, you must have curl or wget installed." >&2
+    exit 1
+  fi
+  printf '%s\n' "$mise_install_script" |
+    MISE_VERSION="$MISE_VERSION" MISE_INSTALL_PATH="$mise" sh
+fi
+
+# The config refers to the dotfiles through ~/.dotfiles, wherever this repo is
+if [ "$script_dir" != "$(cd -P -- "${HOME}/.dotfiles" 2>/dev/null && pwd -P)" ]; then
+  if [ -e "${HOME}/.dotfiles" ] && [ ! -L "${HOME}/.dotfiles" ]; then
+    echo "${HOME}/.dotfiles already exists. Move it, then run this again." >&2
+    exit 1
+  fi
+  ln -sfn "$script_dir" "${HOME}/.dotfiles"
+fi
+
+# Use this repo's config and lockfile as the global mise config
+mkdir -p "${HOME}/.config/mise"
+for file in config.toml mise.lock; do
+  target="${HOME}/.config/mise/${file}"
+  if [ -e "$target" ] && [ ! -L "$target" ]; then
+    mv "$target" "${target}.bak"
+  fi
+  ln -sfn "${HOME}/.dotfiles/mise/${file}" "$target"
+done
+
+# ~/.gitconfig is generated from a template, which mise overwrites without a
+# backup, so keep a copy if this run changes it, even if the run fails
+gitconfig="${HOME}/.gitconfig"
+backup=""
+report_backup() {
+  [ -n "$backup" ] || return 0
+  if cmp -s "$backup" "$gitconfig"; then
+    rm -f "$backup"
+  else
+    echo "Your previous ~/.gitconfig is saved as ${backup}" >&2
+  fi
+}
+trap report_backup EXIT
+if [ -f "$gitconfig" ]; then
+  backup="$(mktemp "${gitconfig}.bak.XXXXXX")"
+  cp "$gitconfig" "$backup"
+fi
+
+# --force-dotfiles replaces existing files such as ~/.zshrc, keeping backups.
+# --skip-dirty leaves a plugin with local changes as it is.
+"$mise" bootstrap --yes --force-dotfiles --skip-dirty --skip user
+
+# Changing the login shell can need a password, so only do it if it isn't zsh
+# already, and don't treat a failure as fatal
+login_shell="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)"
+case "${login_shell:-${SHELL:-}}" in
+  */zsh) ;;
+  *)
+    "$mise" bootstrap user apply --yes ||
+      echo "Couldn't change the login shell. Run: chsh -s \"\$(command -v zsh)\"" >&2
+    ;;
+esac

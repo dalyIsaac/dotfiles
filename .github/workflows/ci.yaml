@@ -12,7 +12,19 @@ jobs:
       env:
         CODESPACES: true
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
       - run: ./install.sh
-      - name: chezmoi data
-        run: '"$HOME/.local/bin/chezmoi" data'
+      - name: check the shell loads
+        run: |
+          zsh -ic '
+            [[ $prompt_theme == pure ]] &&
+            [[ $(fzf --version) == 0.77.0* ]] &&
+            (( $+functions[fzf-history-widget] && $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] ))
+          '
+      - name: check the git config and login shell
+        run: |
+          test -f "$HOME/.gitconfig"
+          if git config --file "$HOME/.gitconfig" --get gpg.ssh.program; then exit 1; fi
+          getent passwd "$(id -un)" | grep -q '/zsh$'
+      - name: install again
+        run: ./install.sh
