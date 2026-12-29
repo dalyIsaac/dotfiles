@@ -87,6 +87,19 @@ fi
 # --skip-dirty leaves a plugin with local changes as it is.
 "$mise" bootstrap --yes --force-dotfiles --skip-dirty --skip user
 
+# On WSL, log gh in with the login of Windows' gh, so it's only needed once. A
+# copy, not gh.exe itself, which runs Windows' git on folders in WSL.
+if command -v gh.exe >/dev/null &&
+  ! "$mise" exec -- gh auth token --hostname github.com >/dev/null 2>&1; then
+  if token="$(gh.exe auth token --hostname github.com)" &&
+    printf '%s\n' "$token" |
+    "$mise" exec -- gh auth login --hostname github.com --with-token; then
+    echo "Logged gh in with your Windows login" >&2
+  else
+    echo "Couldn't copy gh's Windows login. Run: gh auth login" >&2
+  fi
+fi
+
 # Changing the login shell can need a password, so only do it if it isn't zsh
 # already, and don't treat a failure as fatal
 login_shell="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)"
