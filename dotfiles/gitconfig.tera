@@ -3,12 +3,14 @@
 [user]
 	name = Isaac Daly
 	email = isaac.daly@outlook.com
-	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC5IpIsKDfqfOh5Zfz5mw2YZFUaZIuJOQ0rdAB6D1T6q
+	signingkey = ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCplWS2EsAnBzzVDyeKObDyIOfc2SmKbeNTYdCx44mVYPF47tBiCMX2DjsGG7DChJYQ5W5PXiKjRlNeok6CKTd3v2KvpCfir3Twoxq11m9LSa0CMD3nmEZEuCuKefPriVsN3LfdibZxsil/1FroVKx8GoLYXhPScRfB4mrY5+pYLcf6EiiJH3xhR95rlfTUQCk9wdoN5/4E5CQXWbM4a82Yxp8Hb/M46szVdEKErIhxEs4wJilen5stAvC++tkVjFjwkifspX3VyNqu2u/bEqFTWhBsT1Spfoy9xqVC7btc4oy/vwJm0V6xwgbjI7l2vXiWrg5h5gN/cVoYXWQAotyIT+jaTAhUjtvP3hrva1mJ7in0QPA4ujjh9EqBJWBHsB/iTfeKMlUknSJAduiTcqnDi0ANiLsCwIM+s8KQ1HALc140G0an26zZg/sY66gCWcelICYM7VhH1z47maITU5uhYldv6COm+4578453wVeOig1bP8+FbqIvEEHuXOIzUUAJ0aqkFet8QWKMUgl8okc4TEhgIvkgQPhEDmPBqlsBcgYfgX1mv/u/9HGDYKmUZnTo7syJf8Eb/k+QOWQBLZ48j70GVFwg8v31XI8F98O3FdCRS6+Mu/L6KEMhpnDIPn0vWl4tlZDClvxMvPy1+8M5In8nSsFM+iajl6kjZxsG/w==
 [commit]
 	gpgsign = true
 [gpg]
 	format = ssh
 {% if not env.REMOTE_CONTAINERS and not env.CODESPACES %}
+[credential]
+	helper = /mnt/c/Program\\ Files/Git/mingw64/bin/git-credential-manager.exe
 [gpg "ssh"]
 	program = /mnt/c/Users/dalyisaac/AppData/Local/Microsoft/WindowsApps/op-ssh-sign-wsl.exe
 {% endif %}

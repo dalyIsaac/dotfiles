@@ -4,7 +4,8 @@ zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets
 Ubuntu or Fedora on WSL and dev containers.
 
 Installs zsh with the Pure prompt, autosuggestions and syntax highlighting, plus
-fzf, Node.js and Podman, and configures git to sign commits with an SSH key.
+fzf, Node.js and Podman, and configures git to sign commits with an SSH key and, on WSL, to use the Windows
+credential manager.
 
 ## Install
 
@@ -23,6 +24,11 @@ git clone https://github.com/dalyisaac/dotfiles.git ~/.dotfiles
 ```
 
 Open a new terminal to start using zsh.
+
+On WSL, HTTPS logins use
+[Git Credential Manager](https://github.com/git-ecosystem/git-credential-manager)
+from [Git for Windows](https://gitforwindows.org/), installed in
+`C:\Program Files\Git`.
 
 WSL signing requires 1Password for Windows 8.11.18+ with its
 [SSH agent](https://developer.1password.com/docs/ssh/integrations/wsl/) enabled.
@@ -119,5 +125,5 @@ the tools, zsh plugins, mise and CI dependencies. It needs the
 [`ci.yaml`](.github/workflows/ci.yaml) installs in the
 `devcontainers/base:ubuntu` and `fedora:44` images, checks the shell, login
 shell and git config, then reinstalls. The Ubuntu job runs as a codespace, so it
-expects no Windows signing program; the Fedora job expects the WSL one. WSL and
-commit signing are not covered.
+expects no Windows signing program or credential helper; the Fedora job expects
+both. WSL, logins and commit signing are not covered.
