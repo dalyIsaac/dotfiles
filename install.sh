@@ -100,6 +100,15 @@ fi
 # mise config uses it. Its shim otherwise stays on PATH and fails.
 "$mise" prune --yes gh
 
+# On WSL, link gh to Windows' gh, to use its login. A link rather than a shell
+# alias, so that scripts find it too. Anything else at that path is left alone.
+gh_link="${HOME}/.local/bin/gh"
+if gh_exe="$(command -v gh.exe)" &&
+  { [ ! -e "$gh_link" ] && [ ! -L "$gh_link" ] ||
+    [ "$(basename "$(readlink "$gh_link")")" = gh.exe ]; }; then
+  ln -sfn "$gh_exe" "$gh_link"
+fi
+
 # Changing the login shell can need a password, so only do it if it isn't zsh
 # already, and don't treat a failure as fatal
 login_shell="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)"

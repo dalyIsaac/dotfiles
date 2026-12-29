@@ -3,9 +3,6 @@ export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 # Tools and their versions come from ~/.config/mise/config.toml
 eval "$(mise activate zsh)"
 
-# On WSL, use Windows' gh and its login
-(( $+commands[gh.exe] )) && alias gh=gh.exe
-
 # History
 HISTFILE=~/.zsh_history
 HISTSIZE=50000
