@@ -83,6 +83,12 @@ Add the file to `dotfiles/` and map it in `mise/config.toml`, then run
 "~/.vimrc" = { source = "~/.dotfiles/dotfiles/vimrc" }
 ```
 
+## Updates
+
+[Renovate](https://docs.renovatebot.com/) opens pull requests for new versions of
+the tools, zsh plugins, mise and CI dependencies. It needs the
+[Renovate app](https://github.com/apps/renovate) installed on the repository.
+
 ## Key bindings
 
 | Key | Action |
