@@ -8,11 +8,11 @@ fzf, Node.js and Podman, and configures git to sign commits with an SSH key.
 
 ## Install
 
-Requires `git`, `awk` and `curl` or `wget`. To install `git` and `awk`:
+Requires `git` and `curl` or `wget`. To install `git`:
 
 ```shell
-sudo apt update && sudo apt install git gawk # Ubuntu
-sudo dnf install git gawk                    # Fedora
+sudo apt update && sudo apt install git # Ubuntu
+sudo dnf install git                    # Fedora
 ```
 
 Use an interactive terminal; package installs and `chsh` may prompt for a password.

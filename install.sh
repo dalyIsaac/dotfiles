@@ -11,8 +11,18 @@ script_dir="$(cd -P -- "$(dirname -- "$(command -v -- "$0")")" && pwd -P)"
 
 # mise's install script needs awk to verify the download
 if ! command -v awk >/dev/null; then
-  echo "To install mise, you must have awk installed." >&2
-  exit 1
+  echo "Installing gawk, which provides awk" >&2
+  sudo=""
+  [ "$(id -u)" -eq 0 ] || sudo="sudo"
+  if command -v dnf >/dev/null; then
+    $sudo dnf install -y gawk
+  elif command -v apt-get >/dev/null; then
+    $sudo apt-get update
+    $sudo apt-get install -y gawk
+  else
+    echo "To install mise, you must have awk installed." >&2
+    exit 1
+  fi
 fi
 
 mise="${HOME}/.local/bin/mise"
