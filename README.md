@@ -1,6 +1,6 @@
 # dotfiles
 
-zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets:
+zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets
 Ubuntu on WSL and dev containers.
 
 Installs zsh with the Pure prompt, autosuggestions and syntax highlighting, plus
