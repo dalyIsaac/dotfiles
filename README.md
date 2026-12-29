@@ -55,6 +55,7 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 | Path | Effect | Previous file |
 |---|---|---|
 | `~/.zshrc` | symlink to `dotfiles/zshrc` | `~/.local/state/mise/dotfiles-backups/` |
+| `~/.zshrc.local` | created, if missing | kept |
 | `~/.gitconfig` | rendered from template | `~/.gitconfig.bak.*`, if changed |
 | `~/.config/mise/{config.toml,mise.lock}` | symlinks into the repo | `*.bak` |
 | `~/.local/bin/mise` | installed or replaced to match the pin | none |
@@ -83,6 +84,9 @@ push.
 
 Edit `dotfiles/zshrc`. `~/.zshrc` is a symlink to it, so new shells pick up the
 change.
+
+Put settings for one machine in `~/.zshrc.local`, which isn't part of this repo.
+`install.sh` creates it if it's missing, and `dotfiles/zshrc` sources it.
 
 ### Git config
 
