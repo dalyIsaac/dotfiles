@@ -24,6 +24,8 @@ bindkey '^[[H' beginning-of-line '^[OH' beginning-of-line '^[[1~' beginning-of-l
 bindkey '^[[F' end-of-line '^[OF' end-of-line '^[[4~' end-of-line
 bindkey '^[[3~' delete-char
 bindkey '^[[1;5D' backward-word '^[[1;5C' forward-word
+# Ctrl-Backspace, which Windows Terminal and VS Code send as ^H
+bindkey '^H' backward-kill-word
 
 # Completion: arrow-key menu, lowercase also matches uppercase
 autoload -Uz compinit && compinit

@@ -107,6 +107,7 @@ the tools, zsh plugins, mise and CI dependencies. It needs the
 |---|---|
 | `Ctrl-R` | history search |
 | `Ctrl-T` | file search |
+| `Ctrl-Backspace` | delete previous word |
 | `**<Tab>` | fuzzy completion |
 | `Up` / `Down` | prefix history search |
 | `Right` | accept suggestion |
