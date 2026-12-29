@@ -32,9 +32,11 @@ from [Git for Windows](https://gitforwindows.org/), installed in
 `C:\Program Files\Git`.
 
 On WSL, `install.sh` links `~/.local/bin/gh` to `gh.exe`, so shells and scripts
-use the
-[GitHub CLI](https://cli.github.com) and login from Windows. Install and log in to
-it there. In a WSL folder, commands that need git run Windows' git. Dev containers get no `gh` from these dotfiles.
+use the [GitHub CLI](https://cli.github.com) and login from Windows. Install and
+log in to it there. The link takes precedence over a `gh` installed in WSL. If
+you install or move Windows' `gh` later, restart WSL and run `install.sh` again.
+In a WSL folder, commands that need git run Windows' git. Dev containers get no
+`gh` from these dotfiles.
 
 WSL signing requires 1Password for Windows 8.11.18+ with its
 [SSH agent](https://developer.1password.com/docs/ssh/integrations/wsl/) enabled.
@@ -47,7 +49,7 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 | `~/.gitconfig` | rendered from template | `~/.gitconfig.bak.*`, if changed |
 | `~/.config/mise/{config.toml,mise.lock}` | symlinks into the repo | `*.bak` |
 | `~/.local/bin/mise` | installed or replaced to match the pin | none |
-| `~/.local/bin/gh` | on WSL, symlink to `gh.exe` | a file that isn't a link is kept |
+| `~/.local/bin/gh` | on WSL, symlink to `gh.exe` | anything but a link to `gh.exe` is kept |
 | mise's `gh` | uninstalled, if no mise config uses it | none |
 | `~/.dotfiles` | symlink to the repo, if cloned elsewhere | n/a |
 | Login shell | set to zsh; failure is non-fatal | n/a |

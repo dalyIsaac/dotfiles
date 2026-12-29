@@ -101,9 +101,11 @@ fi
 "$mise" prune --yes gh
 
 # On WSL, link gh to Windows' gh, to use its login. A link rather than a shell
-# alias, so that scripts find it too. A gh that isn't a link is left alone.
+# alias, so that scripts find it too. Anything else at that path is left alone.
 gh_link="${HOME}/.local/bin/gh"
-if gh_exe="$(command -v gh.exe)" && { [ -L "$gh_link" ] || [ ! -e "$gh_link" ]; }; then
+if gh_exe="$(command -v gh.exe)" &&
+  { [ ! -e "$gh_link" ] && [ ! -L "$gh_link" ] ||
+    [ "$(basename "$(readlink "$gh_link")")" = gh.exe ]; }; then
   ln -sfn "$gh_exe" "$gh_link"
 fi
 
