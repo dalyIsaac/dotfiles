@@ -105,5 +105,7 @@ Add the file to `dotfiles/` and map it in `mise/config.toml`, then run
 ## CI
 
 [`ci.yaml`](.github/workflows/ci.yaml) installs in the
-`devcontainers/base:ubuntu` and `fedora:44` images, checks the shell and login
-shell (plus git config on Ubuntu), then reinstalls. WSL and commit signing are not covered.
+`devcontainers/base:ubuntu` and `fedora:44` images, checks the shell, login
+shell and git config, then reinstalls. The Ubuntu job runs as a codespace, so it
+expects no Windows signing program; the Fedora job expects the WSL one. WSL and
+commit signing are not covered.
