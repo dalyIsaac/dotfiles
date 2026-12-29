@@ -4,7 +4,7 @@ zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets
 Ubuntu or Fedora on WSL and dev containers.
 
 Installs zsh with the Pure prompt, autosuggestions and syntax highlighting, plus
-fzf, the GitHub CLI (`gh`), Node.js and Podman, and configures git to sign commits with an SSH key and, on WSL, to use the Windows
+fzf, Node.js and Podman, and configures git to sign commits with an SSH key and, on WSL, to use the Windows
 credential manager.
 
 ## Install
@@ -30,18 +30,10 @@ On WSL, HTTPS logins use
 from [Git for Windows](https://gitforwindows.org/), installed in
 `C:\Program Files\Git`.
 
-On WSL, if [`gh`](https://cli.github.com) has no login, `install.sh` runs
-`gh auth login`: open the URL it prints and enter the one-time code. This login
-is separate from Windows'. Without a keyring, `gh` stores the token as plain text
-in `~/.config/gh/hosts.yml`.
-
-If an earlier `install.sh` copied your Windows login to WSL, replace it. Keep
-`--no-revoke`, or the logout also revokes the token Windows uses:
-
-```shell
-gh auth logout --hostname github.com --no-revoke
-~/.dotfiles/install.sh
-```
+On WSL, zsh aliases `gh` to `gh.exe`, so it uses the
+[GitHub CLI](https://cli.github.com) and login from Windows. Install and log in to
+it there. In a WSL folder, commands that need git run Windows' git. Scripts don't
+see the alias. Dev containers get no `gh` from these dotfiles.
 
 WSL signing requires 1Password for Windows 8.11.18+ with its
 [SSH agent](https://developer.1password.com/docs/ssh/integrations/wsl/) enabled.
@@ -53,7 +45,6 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 | `~/.zshrc` | symlink to `dotfiles/zshrc` | `~/.local/state/mise/dotfiles-backups/` |
 | `~/.gitconfig` | rendered from template | `~/.gitconfig.bak.*`, if changed |
 | `~/.config/mise/{config.toml,mise.lock}` | symlinks into the repo | `*.bak` |
-| `~/.config/gh/hosts.yml` | on WSL, a new `gh` login, if `gh` has none | n/a |
 | `~/.local/bin/mise` | installed or replaced to match the pin | none |
 | `~/.dotfiles` | symlink to the repo, if cloned elsewhere | n/a |
 | Login shell | set to zsh; failure is non-fatal | n/a |

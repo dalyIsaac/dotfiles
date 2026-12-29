@@ -97,17 +97,3 @@ case "${login_shell:-${SHELL:-}}" in
       echo "Couldn't change the login shell. Run: chsh -s \"\$(command -v zsh)\"" >&2
     ;;
 esac
-
-# On WSL, give gh its own login, separate from Windows'. Disabling prompts stops
-# gh offering to replace git's credential helper.
-if [ -n "${WSL_DISTRO_NAME:-}" ] &&
-  ! "$mise" exec -- gh auth token --hostname github.com >/dev/null 2>&1; then
-  if [ -t 0 ]; then
-    echo "Logging gh in" >&2
-    GH_PROMPT_DISABLED=1 "$mise" exec -- \
-      gh auth login --hostname github.com --git-protocol https --web ||
-      echo "Couldn't log gh in. Run: gh auth login" >&2
-  else
-    echo "To log gh in, run: gh auth login" >&2
-  fi
-fi
