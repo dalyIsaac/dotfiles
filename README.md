@@ -4,7 +4,7 @@ zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets
 Ubuntu or Fedora on WSL and dev containers.
 
 Installs zsh with the Pure prompt, autosuggestions and syntax highlighting, plus
-fzf, and configures git to sign commits with an SSH key.
+fzf and Node.js, and configures git to sign commits with an SSH key.
 
 ## Install
 
