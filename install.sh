@@ -34,6 +34,31 @@ if [ "$(. /etc/os-release && echo "$ID $VERSION_ID")" = "fedora 45" ] &&
   $sudo dnf install -y openssl3-libs
 fi
 
+package_installed() {
+  if command -v dnf >/dev/null; then
+    rpm -q "$1" >/dev/null 2>&1
+  else
+    dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'ok installed'
+  fi
+}
+
+# Remove Docker, to use Podman instead. Its images and volumes stay on disk.
+docker_packages=""
+for package in docker.io docker-cli docker-ce docker-ce-cli moby-engine moby-cli; do
+  ! package_installed "$package" ||
+    docker_packages="${docker_packages} ${package}"
+done
+if [ -n "$docker_packages" ]; then
+  echo "Removing Docker:${docker_packages}" >&2
+  if command -v dnf >/dev/null; then
+    # shellcheck disable=SC2086
+    $sudo dnf remove -y $docker_packages
+  else
+    # shellcheck disable=SC2086
+    $sudo apt-get remove -y $docker_packages
+  fi
+fi
+
 # Docker Compose is what podman compose runs, and podman-docker provides a
 # docker command that runs Podman. They are installed here rather than by mise
 # bootstrap, to leave out the recommended Docker Engine, and to leave alone a

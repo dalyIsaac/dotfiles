@@ -31,14 +31,9 @@ to the Podman socket, which `install.sh` enables where systemd is running.
 Without systemd, as in most dev containers, run
 `podman system service --time=0 &` first.
 
-The `docker` command runs Podman, through the `podman-docker` package, unless
-there is already a `docker` command. To replace Docker's CLI on a Fedora machine
-with it, which also removes Docker Engine if installed:
-
-```shell
-sudo dnf swap docker-cli podman-docker
-sudo touch /etc/containers/nodocker # quiets a message on every run
-```
+The `docker` command runs Podman, through the `podman-docker` package.
+`install.sh` removes Docker's packages first, leaving its images and volumes on
+disk. It leaves alone a `docker` command that none of those packages provide.
 
 On WSL, HTTPS logins use
 [Git Credential Manager](https://github.com/git-ecosystem/git-credential-manager)
@@ -65,6 +60,7 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 | `~/.local/bin/mise` | installed or replaced to match the pin | none |
 | `~/.local/bin/gh` | on WSL, symlink to `gh.exe` | anything but a link to `gh.exe` is kept |
 | mise's `gh` | uninstalled, if no mise config uses it | none |
+| Docker packages | removed | images and volumes stay in `/var/lib/docker` |
 | `/etc/containers/nodocker` | created when `podman-docker` is installed | n/a |
 | `podman.socket` | enabled, if systemd is running | n/a |
 | `~/.dotfiles` | symlink to the repo, if cloned elsewhere | n/a |
