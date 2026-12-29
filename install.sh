@@ -34,23 +34,46 @@ if [ "$(. /etc/os-release && echo "$ID $VERSION_ID")" = "fedora 45" ] &&
   $sudo dnf install -y openssl3-libs
 fi
 
-# Docker Compose is what podman compose runs. It is installed here rather than
-# by mise bootstrap, to leave out the recommended Docker Engine, and to leave
-# alone a copy that is already there, which the distro's package can conflict
-# with.
+# Docker Compose is what podman compose runs, and podman-docker provides a
+# docker command that runs Podman. They are installed here rather than by mise
+# bootstrap, to leave out the recommended Docker Engine, and to leave alone a
+# copy of either that is already there, which the distro's package can conflict
+# with. They go in one command, because Docker Compose on its own brings in
+# Docker's CLI on Fedora.
 compose_installed() {
   for dir in /usr/local/lib /usr/local/libexec /usr/lib /usr/libexec; do
     [ ! -x "${dir}/docker/cli-plugins/docker-compose" ] || return 0
   done
   return 1
 }
+packages=""
+add_podman_docker=""
+if ! command -v docker >/dev/null; then
+  packages="podman-docker"
+  add_podman_docker=1
+fi
 if ! compose_installed; then
   if command -v dnf >/dev/null; then
-    $sudo dnf install -y docker-compose
+    packages="${packages} docker-compose"
+  else
+    packages="${packages} docker-compose-v2"
+  fi
+fi
+if [ -n "$packages" ]; then
+  if command -v dnf >/dev/null; then
+    # shellcheck disable=SC2086
+    $sudo dnf install -y $packages
   else
     $sudo apt-get update
-    $sudo apt-get install -y --no-install-recommends docker-compose-v2
+    # shellcheck disable=SC2086
+    $sudo apt-get install -y --no-install-recommends $packages
   fi
+fi
+
+# Stop the docker command announcing on every run that it runs Podman
+if [ -n "$add_podman_docker" ]; then
+  $sudo mkdir -p /etc/containers
+  $sudo touch /etc/containers/nodocker
 fi
 
 mise="${HOME}/.local/bin/mise"
