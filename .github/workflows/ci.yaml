@@ -18,8 +18,8 @@ jobs:
         run: |
           zsh -ic '
             [[ $prompt_theme == pure ]] &&
-            [[ $(fzf --version) == 0.77.0* ]] &&
-            [[ $(node --version) == v26.15.1 ]] &&
+            [[ $(fzf --version) == "$(mise config get -f mise/config.toml tools.fzf) "* ]] &&
+            [[ $(node --version) == "v$(mise config get -f mise/config.toml tools.node)" ]] &&
             (( $+functions[fzf-history-widget] && $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] ))
           '
       - name: check the git config and login shell
@@ -42,8 +42,8 @@ jobs:
         run: |
           zsh -ic '
             [[ $prompt_theme == pure ]] &&
-            [[ $(fzf --version) == 0.77.0* ]] &&
-            [[ $(node --version) == v26.15.1 ]] &&
+            [[ $(fzf --version) == "$(mise config get -f mise/config.toml tools.fzf) "* ]] &&
+            [[ $(node --version) == "v$(mise config get -f mise/config.toml tools.node)" ]] &&
             (( $+functions[fzf-history-widget] && $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] ))
           '
       - name: check the git config and login shell
