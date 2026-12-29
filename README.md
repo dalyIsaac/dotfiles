@@ -41,6 +41,7 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 ## Updating a machine
 
 ```shell
+git -C ~/.dotfiles fetch
 git -C ~/.dotfiles pull
 ~/.dotfiles/install.sh
 ```
