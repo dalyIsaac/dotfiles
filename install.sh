@@ -34,6 +34,25 @@ if [ "$(. /etc/os-release && echo "$ID $VERSION_ID")" = "fedora 45" ] &&
   $sudo dnf install -y openssl3-libs
 fi
 
+# Docker Compose is what podman compose runs. It is installed here rather than
+# by mise bootstrap, to leave out the recommended Docker Engine, and to leave
+# alone a copy that is already there, which the distro's package can conflict
+# with.
+compose_installed() {
+  for dir in /usr/local/lib /usr/local/libexec /usr/lib /usr/libexec; do
+    [ ! -x "${dir}/docker/cli-plugins/docker-compose" ] || return 0
+  done
+  return 1
+}
+if ! compose_installed; then
+  if command -v dnf >/dev/null; then
+    $sudo dnf install -y docker-compose
+  else
+    $sudo apt-get update
+    $sudo apt-get install -y --no-install-recommends docker-compose-v2
+  fi
+fi
+
 mise="${HOME}/.local/bin/mise"
 installed=""
 if [ -x "$mise" ]; then
@@ -99,6 +118,16 @@ fi
 # Remove the gh that earlier versions of this config installed, unless another
 # mise config uses it. Its shim otherwise stays on PATH and fails.
 "$mise" prune --yes gh
+
+# Docker Compose talks to Podman through its API socket. Without systemd, as in
+# most containers, there is no service to start it.
+if [ -d /run/systemd/system ]; then
+  user_flag="--user"
+  [ -n "$sudo" ] || user_flag=""
+  # shellcheck disable=SC2086
+  systemctl $user_flag enable --now podman.socket ||
+    echo "Couldn't start the Podman socket, which podman compose needs." >&2
+fi
 
 # On WSL, link gh to Windows' gh, to use its login. A link rather than a shell
 # alias, so that scripts find it too. Anything else at that path is left alone.
