@@ -9,11 +9,12 @@ MISE_VERSION="v2026.12.21"
 # POSIX way to get script's dir: https://stackoverflow.com/a/29834779/12156188
 script_dir="$(cd -P -- "$(dirname -- "$(command -v -- "$0")")" && pwd -P)"
 
+sudo=""
+[ "$(id -u)" -eq 0 ] || sudo="sudo"
+
 # mise's install script needs awk to verify the download
 if ! command -v awk >/dev/null; then
   echo "Installing gawk, which provides awk" >&2
-  sudo=""
-  [ "$(id -u)" -eq 0 ] || sudo="sudo"
   if command -v dnf >/dev/null; then
     $sudo dnf install -y gawk
   elif command -v apt-get >/dev/null; then
@@ -23,6 +24,14 @@ if ! command -v awk >/dev/null; then
     echo "To install mise, you must have awk installed." >&2
     exit 1
   fi
+fi
+
+# VS Code needs OpenSSL 3 to verify extension signatures, and Fedora 45 ships
+# OpenSSL 4: https://github.com/microsoft/vscode-remote-release/issues/11983
+# shellcheck source=/dev/null
+if [ "$(. /etc/os-release && echo "$ID $VERSION_ID")" = "fedora 45" ] &&
+  ! rpm -q openssl3-libs >/dev/null 2>&1; then
+  $sudo dnf install -y openssl3-libs
 fi
 
 mise="${HOME}/.local/bin/mise"

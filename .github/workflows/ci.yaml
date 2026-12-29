@@ -56,6 +56,8 @@ jobs:
         run: |
           podman --version
           podman-compose --version
+      - name: check OpenSSL 3 is installed for VS Code
+        run: rpm -q openssl3-libs
       - name: check the git config and login shell
         run: |
           [[ $(git config --file "$HOME/.gitconfig" --get gpg.ssh.program) == */op-ssh-sign-wsl.exe ]]
