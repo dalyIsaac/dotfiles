@@ -10,10 +10,6 @@ node = "26.15.1"
 [bootstrap.packages]
 "apt:zsh" = "latest"
 "dnf:zsh" = "latest"
-"apt:podman" = "latest"
-"dnf:podman" = "latest"
-"apt:podman-compose" = "latest"
-"dnf:podman-compose" = "latest"
 # needed by node
 "apt:libatomic1" = "latest"
 "dnf:libatomic" = "latest"

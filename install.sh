@@ -34,6 +34,27 @@ if [ "$(. /etc/os-release && echo "$ID $VERSION_ID")" = "fedora 45" ] &&
   $sudo dnf install -y openssl3-libs
 fi
 
+# Docker is installed here rather than by mise bootstrap, so that a Docker that
+# is already there, such as Docker Desktop's or a dev container's, is left alone.
+# The distro's packages would conflict with it.
+if ! command -v docker >/dev/null; then
+  if command -v dnf >/dev/null; then
+    $sudo dnf install -y moby-engine docker-cli docker-compose
+  else
+    $sudo apt-get update
+    $sudo apt-get install -y docker.io docker-compose-v2
+  fi
+  # Without systemd, as in most containers, there is no service to start
+  if [ -d /run/systemd/system ]; then
+    $sudo systemctl enable --now docker ||
+      echo "Couldn't start Docker. Run: sudo systemctl enable --now docker" >&2
+  fi
+  # Allow using Docker without sudo. This grants root-equivalent access.
+  if [ -n "$sudo" ]; then
+    $sudo usermod -aG docker "$(id -un)"
+  fi
+fi
+
 mise="${HOME}/.local/bin/mise"
 installed=""
 if [ -x "$mise" ]; then
