@@ -1,7 +1,7 @@
 # dotfiles
 
 zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets:
-devcontainers and Ubuntu on WSL.
+Ubuntu on WSL and dev containers.
 
 Installs zsh with the Pure prompt, autosuggestions and syntax highlighting, plus
 fzf, and configures git to sign commits with an SSH key.
