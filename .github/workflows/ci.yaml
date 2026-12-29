@@ -35,7 +35,7 @@ jobs:
   fedora:
     runs-on: ubuntu-latest
     container:
-      image: fedora:44
+      image: fedora:45
     steps:
       - run: dnf install -y git
       - uses: actions/checkout@v7
