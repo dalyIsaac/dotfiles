@@ -141,6 +141,10 @@ for file in config.toml mise.lock; do
   ln -sfn "${HOME}/.dotfiles/mise/${file}" "$target"
 done
 
+# zshrc sources this file, for settings that aren't kept in the dotfiles
+[ -e "${HOME}/.zshrc.local" ] || [ -L "${HOME}/.zshrc.local" ] ||
+  echo "# Settings for this machine only, sourced by ~/.zshrc" >"${HOME}/.zshrc.local"
+
 # ~/.gitconfig is generated from a template, which mise overwrites without a
 # backup, so keep a copy if this run changes it, even if the run fails
 gitconfig="${HOME}/.gitconfig"
