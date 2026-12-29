@@ -3,6 +3,9 @@
 zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets:
 devcontainers and Ubuntu on WSL.
 
+Installs zsh with the Pure prompt, autosuggestions and syntax highlighting, plus
+fzf, and configures git to sign commits with an SSH key.
+
 ## Install
 
 Requires `git` and `curl` or `wget`.
@@ -18,17 +21,6 @@ Open a new login session afterwards.
 
 WSL signing requires 1Password for Windows 8.11.18+ with its
 [SSH agent](https://developer.1password.com/docs/ssh/integrations/wsl/) enabled.
-
-## Components
-
-| Component | Source | Version pinned in |
-|---|---|---|
-| mise | `mise.run` | `install.sh` |
-| fzf | mise | `mise/config.toml`, `mise/mise.lock` |
-| zsh | apt | unpinned |
-| [Pure](https://github.com/sindresorhus/pure) | git | `mise/config.toml` |
-| [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) | git | `mise/config.toml` |
-| [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting) | git | `mise/config.toml` |
 
 ## Side effects
 
