@@ -87,6 +87,10 @@ fi
 # --skip-dirty leaves a plugin with local changes as it is.
 "$mise" bootstrap --yes --force-dotfiles --skip-dirty --skip user
 
+# Remove the gh that earlier versions of this config installed, unless another
+# mise config uses it. Its shim otherwise stays on PATH and fails.
+"$mise" prune --yes gh
+
 # Changing the login shell can need a password, so only do it if it isn't zsh
 # already, and don't treat a failure as fatal
 login_shell="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)"

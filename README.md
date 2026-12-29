@@ -46,6 +46,7 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 | `~/.gitconfig` | rendered from template | `~/.gitconfig.bak.*`, if changed |
 | `~/.config/mise/{config.toml,mise.lock}` | symlinks into the repo | `*.bak` |
 | `~/.local/bin/mise` | installed or replaced to match the pin | none |
+| mise's `gh` | uninstalled, if no mise config uses it | none |
 | `~/.dotfiles` | symlink to the repo, if cloned elsewhere | n/a |
 | Login shell | set to zsh; failure is non-fatal | n/a |
 
