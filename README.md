@@ -1,7 +1,7 @@
 # dotfiles
 
 zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets:
-devcontainers and Ubuntu on WSL.
+devcontainers, and Ubuntu or Fedora on WSL.
 
 > [`dotfiles/gitconfig.tera`](dotfiles/gitconfig.tera) hardcodes a name, email,
 > signing key and Windows username. Change them before reuse.
@@ -12,7 +12,7 @@ devcontainers and Ubuntu on WSL.
 |---|---|---|
 | mise | `mise.run` | `install.sh` |
 | fzf | mise | `mise/config.toml`, `mise/mise.lock` |
-| zsh | apt | unpinned |
+| zsh | apt / dnf | unpinned |
 | [Pure](https://github.com/sindresorhus/pure) | git | `mise/config.toml` |
 | [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) | git | `mise/config.toml` |
 | [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting) | git | `mise/config.toml` |
@@ -36,7 +36,7 @@ Commit signing uses the forwarded SSH agent. Load the key on the host.
 
 ### WSL / Linux
 
-Use an interactive terminal; apt and `chsh` may prompt for a password.
+Use an interactive terminal; package installs and `chsh` may prompt for a password.
 
 ```shell
 git clone https://github.com/dalyisaac/dotfiles.git ~/.dotfiles
@@ -101,5 +101,5 @@ Changes made with `git config --global` are overwritten on the next install.
 ## CI
 
 [`ci.yaml`](.github/workflows/ci.yaml) installs in the
-`devcontainers/base:ubuntu` image, checks the shell, git config and login shell,
-then reinstalls. WSL and commit signing are not covered.
+`devcontainers/base:ubuntu` and `fedora:44` images, checks the shell and login
+shell (plus git config on Ubuntu), then reinstalls. WSL and commit signing are not covered.
