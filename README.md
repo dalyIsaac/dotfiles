@@ -3,38 +3,9 @@
 zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets:
 devcontainers and Ubuntu on WSL.
 
-> [`dotfiles/gitconfig.tera`](dotfiles/gitconfig.tera) hardcodes a name, email,
-> signing key and Windows username. Change them before reuse.
-
-## Components
-
-| Component | Source | Version pinned in |
-|---|---|---|
-| mise | `mise.run` | `install.sh` |
-| fzf | mise | `mise/config.toml`, `mise/mise.lock` |
-| zsh | apt | unpinned |
-| [Pure](https://github.com/sindresorhus/pure) | git | `mise/config.toml` |
-| [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) | git | `mise/config.toml` |
-| [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting) | git | `mise/config.toml` |
-
 ## Install
 
 Requires `git` and `curl` or `wget`.
-
-### Devcontainer
-
-VS Code `settings.json`:
-
-```jsonc
-{
-  "dotfiles.repository": "https://github.com/dalyisaac/dotfiles.git",
-  "dev.containers.copyGitConfig": false
-}
-```
-
-Commit signing uses the forwarded SSH agent. Load the key on the host.
-
-### WSL / Linux
 
 Use an interactive terminal; apt and `chsh` may prompt for a password.
 
@@ -48,6 +19,17 @@ Open a new login session afterwards.
 WSL signing requires 1Password for Windows 8.11.18+ with its
 [SSH agent](https://developer.1password.com/docs/ssh/integrations/wsl/) enabled.
 
+## Components
+
+| Component | Source | Version pinned in |
+|---|---|---|
+| mise | `mise.run` | `install.sh` |
+| fzf | mise | `mise/config.toml`, `mise/mise.lock` |
+| zsh | apt | unpinned |
+| [Pure](https://github.com/sindresorhus/pure) | git | `mise/config.toml` |
+| [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions) | git | `mise/config.toml` |
+| [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting) | git | `mise/config.toml` |
+
 ## Side effects
 
 | Path | Effect | Previous file |
@@ -59,25 +41,55 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 | `~/.dotfiles` | symlink to the repo, if cloned elsewhere | n/a |
 | Login shell | set to zsh; failure is non-fatal | n/a |
 
-## Usage
-
-Apply latest:
+## Updating a machine
 
 ```shell
 git -C ~/.dotfiles pull
 ~/.dotfiles/install.sh
 ```
 
-| Change | Steps |
-|---|---|
-| Add or bump a tool | edit `[tools]`, `mise lock --global`, `install.sh`, commit `mise.lock` |
-| Bump a plugin | edit its `ref`, `install.sh` |
-| Bump mise | edit `MISE_VERSION`, `install.sh` |
-| Add a dotfile | add to `dotfiles/`, map it in `[dotfiles]`, `install.sh` |
-| Edit `.zshrc` | edit in place (symlink), commit |
-| Edit git config | edit `gitconfig.tera`, `install.sh` |
+## Changing the setup
 
-Changes made with `git config --global` are overwritten on the next install.
+Edit the files in `~/.dotfiles`, apply them as described below, then commit and
+push.
+
+### Shell config
+
+Edit `dotfiles/zshrc`. `~/.zshrc` is a symlink to it, so new shells pick up the
+change.
+
+### Git config
+
+Edit `dotfiles/gitconfig.tera`, then run `install.sh`. `~/.gitconfig` is
+generated from this file, so anything set with `git config --global` is lost on
+the next install.
+
+### Tool versions
+
+To add a tool or change its version:
+
+1. Edit `[tools]` in `mise/config.toml`.
+2. Run `mise lock --global` to update `mise/mise.lock`.
+3. Run `install.sh`.
+4. Commit both files.
+
+### zsh plugins
+
+Change the plugin's `ref` in `mise/config.toml`, then run `install.sh`.
+
+### mise
+
+Change `MISE_VERSION` in `install.sh`, then run it.
+
+### New dotfiles
+
+Add the file to `dotfiles/` and map it in `mise/config.toml`, then run
+`install.sh`:
+
+```toml
+[dotfiles]
+"~/.vimrc" = { source = "~/.dotfiles/dotfiles/vimrc" }
+```
 
 ## Key bindings
 
