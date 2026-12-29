@@ -5,10 +5,14 @@ lockfile = true
 
 [tools]
 fzf = "0.77.0"
+node = "26.15.1"
 
 [bootstrap.packages]
 "apt:zsh" = "latest"
 "dnf:zsh" = "latest"
+# needed by node
+"apt:libatomic1" = "latest"
+"dnf:libatomic" = "latest"
 # chsh, which changes the login shell
 "dnf:util-linux" = "latest"
 # cmp, used by install.sh
