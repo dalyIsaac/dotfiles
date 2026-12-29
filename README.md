@@ -9,7 +9,10 @@ git clone https://github.com/dalyisaac/dotfiles.git ~/.dotfiles
 ~/.dotfiles/install.sh
 ```
 
-This replaces existing files such as `~/.zshrc`, keeping backups.
+This replaces existing files such as `~/.zshrc`, keeping backups, and makes zsh
+your login shell, which may ask for your password. An existing `~/.gitconfig` is
+copied to `~/.gitconfig.bak.*` if the install changes it. Running
+`mise bootstrap` yourself overwrites it without a copy.
 
 - `mise/config.toml` lists the tools, system packages, zsh plugins and dotfiles.
 - `mise/mise.lock` records the exact download and checksum of each tool.

@@ -43,5 +43,26 @@ for file in config.toml mise.lock; do
   ln -sfn "${HOME}/.dotfiles/mise/${file}" "$target"
 done
 
+# ~/.gitconfig is generated from a template, which mise overwrites without a
+# backup, so keep a copy if this run changes it
+gitconfig="${HOME}/.gitconfig"
+backup=""
+if [ -f "$gitconfig" ]; then
+  backup="$(mktemp "${gitconfig}.bak.XXXXXX")"
+  cp "$gitconfig" "$backup"
+fi
+
 # --force-dotfiles replaces existing files such as ~/.zshrc, keeping backups
-exec "$mise" bootstrap --yes --force-dotfiles
+"$mise" bootstrap --yes --force-dotfiles --skip user
+
+if [ -n "$backup" ]; then
+  if cmp -s "$backup" "$gitconfig"; then
+    rm "$backup"
+  else
+    echo "Your previous ~/.gitconfig is saved as ${backup}" >&2
+  fi
+fi
+
+# Changing the login shell can need a password, so a failure isn't fatal
+"$mise" bootstrap user apply --yes ||
+  echo "Couldn't change the login shell. Run: chsh -s \"\$(command -v zsh)\"" >&2
