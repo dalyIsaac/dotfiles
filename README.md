@@ -5,8 +5,10 @@ Ubuntu or Fedora on WSL and dev containers.
 
 Installs zsh with the Pure prompt, autosuggestions and syntax highlighting, plus
 fzf, Node.js, Podman and Docker Compose, and configures git to sign commits with
-an SSH key and, on WSL, to use the Windows credential manager. On Fedora 45, also
-installs OpenSSL 3, which VS Code needs to verify extension signatures.
+an SSH key and, on WSL, to use the Windows credential manager. On Fedora, also
+installs what [Weka](https://github.com/dalyIsaac/weka)'s tests need: `make`, a
+C++ compiler, Python, `script` and fish. On Fedora 45, also installs OpenSSL 3,
+which VS Code needs to verify extension signatures.
 
 ## Install
 
