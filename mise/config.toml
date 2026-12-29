@@ -19,6 +19,15 @@ node = "26.15.1"
 "dnf:util-linux" = "latest"
 # cmp, used by install.sh
 "dnf:diffutils" = "latest"
+# for weka: npm install compiles node-pty, and the tests use script, fish, which,
+# and ps and pgrep
+"dnf:make" = "latest"
+"dnf:gcc-c++" = "latest"
+"dnf:python3" = "latest"
+"dnf:util-linux-script" = "latest"
+"dnf:fish" = "latest"
+"dnf:which" = "latest"
+"dnf:procps-ng" = "latest"
 
 [bootstrap.repos]
 "~/.zsh/pure" = { url = "https://github.com/sindresorhus/pure.git", ref = "v1.28.5", optional = true }
