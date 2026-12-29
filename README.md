@@ -66,6 +66,8 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 | Docker packages | removed | images and volumes stay in `/var/lib/docker` |
 | `/etc/containers/nodocker` | created when `podman-docker` is installed | n/a |
 | `podman.socket` | enabled, if systemd is running | n/a |
+| `podman.service` | restarted, if it's running | n/a |
+| `~/.config/containers/containers.conf.d/50-dotfiles.conf` | written | overwritten |
 | `~/.dotfiles` | symlink to the repo, if cloned elsewhere | n/a |
 | Login shell | set to zsh; failure is non-fatal | n/a |
 
