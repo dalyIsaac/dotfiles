@@ -9,6 +9,12 @@ MISE_VERSION="v2026.12.20"
 # POSIX way to get script's dir: https://stackoverflow.com/a/29834779/12156188
 script_dir="$(cd -P -- "$(dirname -- "$(command -v -- "$0")")" && pwd -P)"
 
+# mise's install script needs awk to verify the download
+if ! command -v awk >/dev/null; then
+  echo "To install mise, you must have awk installed." >&2
+  exit 1
+fi
+
 mise="${HOME}/.local/bin/mise"
 installed=""
 if [ -x "$mise" ]; then
