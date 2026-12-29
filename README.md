@@ -1,7 +1,7 @@
 # dotfiles
 
 zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets
-Ubuntu on WSL and dev containers.
+Ubuntu or Fedora on WSL and dev containers.
 
 Installs zsh with the Pure prompt, autosuggestions and syntax highlighting, plus
 fzf, and configures git to sign commits with an SSH key.
@@ -10,7 +10,7 @@ fzf, and configures git to sign commits with an SSH key.
 
 Requires `git` and `curl` or `wget`.
 
-Use an interactive terminal; apt and `chsh` may prompt for a password.
+Use an interactive terminal; package installs and `chsh` may prompt for a password.
 
 ```shell
 git clone https://github.com/dalyisaac/dotfiles.git ~/.dotfiles
@@ -105,5 +105,7 @@ Add the file to `dotfiles/` and map it in `mise/config.toml`, then run
 ## CI
 
 [`ci.yaml`](.github/workflows/ci.yaml) installs in the
-`devcontainers/base:ubuntu` image, checks the shell, git config and login shell,
-then reinstalls. WSL and commit signing are not covered.
+`devcontainers/base:ubuntu` and `fedora:44` images, checks the shell, login
+shell and git config, then reinstalls. The Ubuntu job runs as a codespace, so it
+expects no Windows signing program; the Fedora job expects the WSL one. WSL and
+commit signing are not covered.
