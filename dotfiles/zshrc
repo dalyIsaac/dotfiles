@@ -31,7 +31,7 @@ zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 
 # Ctrl-R history search, Ctrl-T file search, **<Tab> fuzzy completion
-source <(fzf --zsh)
+(( $+commands[fzf] )) && source <(fzf --zsh)
 
 # Pure prompt and plugins are cloned by mise bootstrap. Each is skipped if its
 # clone failed.

@@ -23,6 +23,7 @@ jobs:
           '
       - name: check the git config and login shell
         run: |
+          test -f "$HOME/.gitconfig"
           if git config --file "$HOME/.gitconfig" --get gpg.ssh.program; then exit 1; fi
           getent passwd "$(id -un)" | grep -q '/zsh$'
       - name: install again

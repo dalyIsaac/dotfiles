@@ -10,7 +10,13 @@ MISE_VERSION="v2026.12.20"
 script_dir="$(cd -P -- "$(dirname -- "$(command -v -- "$0")")" && pwd -P)"
 
 mise="${HOME}/.local/bin/mise"
-if [ ! -x "$mise" ]; then
+installed=""
+if [ -x "$mise" ]; then
+  installed="$("$mise" --version 2>/dev/null | awk 'END { print $1 }')"
+fi
+
+# Install mise, or replace a copy that doesn't match the pinned version
+if [ "$installed" != "${MISE_VERSION#v}" ]; then
   echo "Installing mise ${MISE_VERSION} to '${mise}'" >&2
   if command -v curl >/dev/null; then
     mise_install_script="$(curl -fsSL https://mise.run)"
@@ -44,25 +50,34 @@ for file in config.toml mise.lock; do
 done
 
 # ~/.gitconfig is generated from a template, which mise overwrites without a
-# backup, so keep a copy if this run changes it
+# backup, so keep a copy if this run changes it, even if the run fails
 gitconfig="${HOME}/.gitconfig"
 backup=""
+report_backup() {
+  [ -n "$backup" ] || return 0
+  if cmp -s "$backup" "$gitconfig"; then
+    rm -f "$backup"
+  else
+    echo "Your previous ~/.gitconfig is saved as ${backup}" >&2
+  fi
+}
+trap report_backup EXIT
 if [ -f "$gitconfig" ]; then
   backup="$(mktemp "${gitconfig}.bak.XXXXXX")"
   cp "$gitconfig" "$backup"
 fi
 
-# --force-dotfiles replaces existing files such as ~/.zshrc, keeping backups
-"$mise" bootstrap --yes --force-dotfiles --skip user
+# --force-dotfiles replaces existing files such as ~/.zshrc, keeping backups.
+# --skip-dirty leaves a plugin with local changes as it is.
+"$mise" bootstrap --yes --force-dotfiles --skip-dirty --skip user
 
-if [ -n "$backup" ]; then
-  if cmp -s "$backup" "$gitconfig"; then
-    rm "$backup"
-  else
-    echo "Your previous ~/.gitconfig is saved as ${backup}" >&2
-  fi
-fi
-
-# Changing the login shell can need a password, so a failure isn't fatal
-"$mise" bootstrap user apply --yes ||
-  echo "Couldn't change the login shell. Run: chsh -s \"\$(command -v zsh)\"" >&2
+# Changing the login shell can need a password, so only do it if it isn't zsh
+# already, and don't treat a failure as fatal
+login_shell="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)"
+case "${login_shell:-${SHELL:-}}" in
+  */zsh) ;;
+  *)
+    "$mise" bootstrap user apply --yes ||
+      echo "Couldn't change the login shell. Run: chsh -s \"\$(command -v zsh)\"" >&2
+    ;;
+esac
