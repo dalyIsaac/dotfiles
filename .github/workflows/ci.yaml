@@ -23,10 +23,10 @@ jobs:
             [[ $(node --version) == "v$(mise config get -f mise/config.toml tools.node)" ]] &&
             (( $+functions[fzf-history-widget] && $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] ))
           '
-      - name: check docker and docker compose are installed
+      - name: check podman and docker compose are installed
         run: |
-          docker --version
-          docker compose version
+          podman --version
+          /usr/libexec/docker/cli-plugins/docker-compose version
       - name: check the git config and login shell
         run: |
           test -f "$HOME/.gitconfig"
@@ -52,10 +52,10 @@ jobs:
             [[ $(node --version) == "v$(mise config get -f mise/config.toml tools.node)" ]] &&
             (( $+functions[fzf-history-widget] && $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] ))
           '
-      - name: check docker and docker compose are installed
+      - name: check podman and docker compose are installed
         run: |
-          docker --version
-          docker compose version
+          podman --version
+          /usr/libexec/docker/cli-plugins/docker-compose version
       - name: check OpenSSL 3 is installed for VS Code
         run: rpm -q openssl3-libs
       - name: check the git config and login shell

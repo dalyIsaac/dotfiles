@@ -4,7 +4,7 @@ zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets
 Ubuntu or Fedora on WSL and dev containers.
 
 Installs zsh with the Pure prompt, autosuggestions and syntax highlighting, plus
-fzf, Node.js, Docker and Docker Compose, and configures git to sign commits with
+fzf, Node.js, Podman and Docker Compose, and configures git to sign commits with
 an SSH key and, on WSL, to use the Windows credential manager. On Fedora 45, also
 installs OpenSSL 3, which VS Code needs to verify extension signatures.
 
@@ -26,11 +26,10 @@ git clone https://github.com/dalyisaac/dotfiles.git ~/.dotfiles
 
 Open a new terminal to start using zsh.
 
-Docker is only installed if there is no `docker` command, so Docker Desktop or a
-dev container's Docker is left as it is. After installing it, `install.sh` adds
-you to the `docker` group, which grants root-equivalent access. Log out and back
-in (on WSL, run `wsl --shutdown`) to use `docker` without `sudo`. Starting the
-Docker service needs systemd.
+Run Compose files with `podman compose`, which uses Docker Compose. It connects
+to the Podman socket, which `install.sh` enables where systemd is running.
+Without systemd, as in most dev containers, run
+`podman system service --time=0 &` first.
 
 On WSL, HTTPS logins use
 [Git Credential Manager](https://github.com/git-ecosystem/git-credential-manager)
@@ -57,7 +56,7 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 | `~/.local/bin/mise` | installed or replaced to match the pin | none |
 | `~/.local/bin/gh` | on WSL, symlink to `gh.exe` | anything but a link to `gh.exe` is kept |
 | mise's `gh` | uninstalled, if no mise config uses it | none |
-| Docker | if there was no `docker`: installed, service enabled, you join the `docker` group | n/a |
+| `podman.socket` | enabled, if systemd is running | n/a |
 | `~/.dotfiles` | symlink to the repo, if cloned elsewhere | n/a |
 | Login shell | set to zsh; failure is non-fatal | n/a |
 
