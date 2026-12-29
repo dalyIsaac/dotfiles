@@ -49,10 +49,15 @@ if [[ -r ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
   ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#ff00ff,bg=cyan,bold,underline"
 fi
 
-# Settings for this machine only, which aren't kept in the dotfiles
-[[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
-
 # Syntax highlighting must be sourced last
 if [[ -r ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]]; then
   source ~/.zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 fi
+
+# BEGIN WEKA MANAGED BLOCK
+# 'weka setup' replaces any changes in this block.
+if [[ -r "$HOME/.local/state/weka/weka.zsh" ]]; then
+  if ! (( $+functions[compdef] )); then autoload -Uz compinit && compinit; fi
+  . "$HOME/.local/state/weka/weka.zsh"
+fi
+# END WEKA MANAGED BLOCK
