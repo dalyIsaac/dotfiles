@@ -28,3 +28,23 @@ jobs:
           getent passwd "$(id -un)" | grep -q '/zsh$'
       - name: install again
         run: ./install.sh
+
+  fedora:
+    runs-on: ubuntu-latest
+    container:
+      image: fedora:44
+    steps:
+      - run: dnf install -y git
+      - uses: actions/checkout@v7
+      - run: ./install.sh
+      - name: check the shell loads
+        run: |
+          zsh -ic '
+            [[ $prompt_theme == pure ]] &&
+            [[ $(fzf --version) == 0.77.0* ]] &&
+            (( $+functions[fzf-history-widget] && $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] ))
+          '
+      - name: check the login shell
+        run: getent passwd "$(id -un)" | grep -q '/zsh$'
+      - name: install again
+        run: ./install.sh
