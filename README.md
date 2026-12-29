@@ -17,7 +17,7 @@ git clone https://github.com/dalyisaac/dotfiles.git ~/.dotfiles
 ~/.dotfiles/install.sh
 ```
 
-Open a new login session afterwards.
+Open a new terminal to start using zsh.
 
 WSL signing requires 1Password for Windows 8.11.18+ with its
 [SSH agent](https://developer.1password.com/docs/ssh/integrations/wsl/) enabled.
