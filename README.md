@@ -4,11 +4,16 @@ zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets
 Ubuntu or Fedora on WSL and dev containers.
 
 Installs zsh with the Pure prompt, autosuggestions and syntax highlighting, plus
-fzf and Node.js, and configures git to sign commits with an SSH key.
+fzf, Node.js and Podman, and configures git to sign commits with an SSH key.
 
 ## Install
 
-Requires `git` and `curl` or `wget`.
+Requires `git` and `curl` or `wget`. To install `git`:
+
+```shell
+sudo apt update && sudo apt install git # Ubuntu
+sudo dnf install git                    # Fedora
+```
 
 Use an interactive terminal; package installs and `chsh` may prompt for a password.
 
