@@ -30,11 +30,18 @@ On WSL, HTTPS logins use
 from [Git for Windows](https://gitforwindows.org/), installed in
 `C:\Program Files\Git`.
 
-On WSL, if [`gh`](https://cli.github.com) is logged in on Windows,
-`install.sh` copies that login to `gh` in WSL, unless it already has one. To copy
-it again, for example after adding scopes on Windows, run `gh auth logout` and
-then `install.sh`. Without a keyring, `gh` stores the token as plain text in
-`~/.config/gh/hosts.yml`.
+On WSL, if [`gh`](https://cli.github.com) has no login, `install.sh` runs
+`gh auth login`: open the URL it prints and enter the one-time code. This login
+is separate from Windows'. Without a keyring, `gh` stores the token as plain text
+in `~/.config/gh/hosts.yml`.
+
+If an earlier `install.sh` copied your Windows login to WSL, replace it. Keep
+`--no-revoke`, or the logout also revokes the token Windows uses:
+
+```shell
+gh auth logout --hostname github.com --no-revoke
+~/.dotfiles/install.sh
+```
 
 WSL signing requires 1Password for Windows 8.11.18+ with its
 [SSH agent](https://developer.1password.com/docs/ssh/integrations/wsl/) enabled.
@@ -46,7 +53,7 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 | `~/.zshrc` | symlink to `dotfiles/zshrc` | `~/.local/state/mise/dotfiles-backups/` |
 | `~/.gitconfig` | rendered from template | `~/.gitconfig.bak.*`, if changed |
 | `~/.config/mise/{config.toml,mise.lock}` | symlinks into the repo | `*.bak` |
-| `~/.config/gh/hosts.yml` | on WSL, Windows' `gh` login, if `gh` has none | n/a |
+| `~/.config/gh/hosts.yml` | on WSL, a new `gh` login, if `gh` has none | n/a |
 | `~/.local/bin/mise` | installed or replaced to match the pin | none |
 | `~/.dotfiles` | symlink to the repo, if cloned elsewhere | n/a |
 | Login shell | set to zsh; failure is non-fatal | n/a |
