@@ -167,10 +167,6 @@ fi
 # --skip-dirty leaves a plugin with local changes as it is.
 "$mise" bootstrap --yes --force-dotfiles --skip-dirty --skip user
 
-# Remove the gh that earlier versions of this config installed, unless another
-# mise config uses it. Its shim otherwise stays on PATH and fails.
-"$mise" prune --yes gh
-
 # Without this, Podman's API tags an image that Docker Compose builds under
 # docker.io, and Weka's dev container CLI can't find it. A drop-in file leaves
 # containers.conf alone.
@@ -193,13 +189,11 @@ if [ -d /run/systemd/system ]; then
     echo "Couldn't restart the Podman service. Restart WSL to apply its config." >&2
 fi
 
-# On WSL, link gh to Windows' gh, to use its login. A link rather than a shell
-# alias, so that scripts find it too. Anything else at that path is left alone.
+# Remove the link to Windows' gh that earlier versions of this config made.
+# Scripts that run without mise activated would otherwise still find it.
 gh_link="${HOME}/.local/bin/gh"
-if gh_exe="$(command -v gh.exe)" &&
-  { [ ! -e "$gh_link" ] && [ ! -L "$gh_link" ] ||
-    [ "$(basename "$(readlink "$gh_link")")" = gh.exe ]; }; then
-  ln -sfn "$gh_exe" "$gh_link"
+if [ -L "$gh_link" ] && [ "$(basename "$(readlink "$gh_link")")" = gh.exe ]; then
+  rm "$gh_link"
 fi
 
 # Changing the login shell can need a password, so only do it if it isn't zsh

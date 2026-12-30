@@ -4,7 +4,7 @@ zsh and git configuration, managed by [mise](https://mise.jdx.dev/). Targets
 Ubuntu, or Fedora 42 or later, on WSL and dev containers.
 
 Installs zsh with the Pure prompt, autosuggestions and syntax highlighting, plus
-fzf, Node.js, Podman and Docker Compose, and configures git to sign commits with
+fzf, the GitHub CLI (`gh`), Node.js, Podman and Docker Compose, and configures git to sign commits with
 an SSH key and, on WSL, to use the Windows credential manager. On Fedora, also
 installs what [Weka](https://github.com/dalyIsaac/weka)'s tests need: `make`, a
 C++ compiler, Python, `script`, fish, `which`, `ps` and `pgrep`. On Fedora 45,
@@ -42,12 +42,11 @@ On WSL, HTTPS logins use
 from [Git for Windows](https://gitforwindows.org/), installed in
 `C:\Program Files\Git`.
 
-On WSL, `install.sh` links `~/.local/bin/gh` to `gh.exe`, so shells and scripts
-use the [GitHub CLI](https://cli.github.com) and login from Windows. Install and
-log in to it there. The link takes precedence over a `gh` installed in WSL. If
-you install or move Windows' `gh` later, restart WSL and run `install.sh` again.
-In a WSL folder, commands that need git run Windows' git. Dev containers get no
-`gh` from these dotfiles.
+[`gh`](https://cli.github.com) runs inside WSL or the dev container, not on
+Windows. On WSL, run `gh auth login` once, and in a dev container, again after a
+rebuild. Codespaces is normally logged in already, through `GITHUB_TOKEN`. Without
+a keyring, `gh auth login` stores the token as plain text in
+`~/.config/gh/hosts.yml`.
 
 WSL signing requires 1Password for Windows 8.11.18+ with its
 [SSH agent](https://developer.1password.com/docs/ssh/integrations/wsl/) enabled.
@@ -61,8 +60,7 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 | `~/.gitconfig` | rendered from template | `~/.gitconfig.bak.*`, if changed |
 | `~/.config/mise/{config.toml,mise.lock}` | symlinks into the repo | `*.bak` |
 | `~/.local/bin/mise` | installed or replaced to match the pin | none |
-| `~/.local/bin/gh` | on WSL, symlink to `gh.exe` | anything but a link to `gh.exe` is kept |
-| mise's `gh` | uninstalled, if no mise config uses it | none |
+| `~/.local/bin/gh` | removed, if it links to `gh.exe` | none |
 | Docker packages | removed | images and volumes stay in `/var/lib/docker` |
 | `/etc/containers/nodocker` | created when `podman-docker` is installed | n/a |
 | `podman.socket` | enabled, if systemd is running | n/a |
