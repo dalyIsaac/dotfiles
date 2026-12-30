@@ -42,9 +42,11 @@ On WSL, HTTPS logins use
 from [Git for Windows](https://gitforwindows.org/), installed in
 `C:\Program Files\Git`.
 
-[`gh`](https://cli.github.com) runs inside WSL or the dev container, with its own
-login. Run `gh auth login` once on each machine. Without a keyring, `gh` stores
-the token as plain text in `~/.config/gh/hosts.yml`.
+[`gh`](https://cli.github.com) runs inside WSL or the dev container, not on
+Windows. On WSL, run `gh auth login` once, and in a dev container, again after a
+rebuild. Codespaces is normally logged in already, through `GITHUB_TOKEN`. Without
+a keyring, `gh auth login` stores the token as plain text in
+`~/.config/gh/hosts.yml`.
 
 WSL signing requires 1Password for Windows 8.11.18+ with its
 [SSH agent](https://developer.1password.com/docs/ssh/integrations/wsl/) enabled.
