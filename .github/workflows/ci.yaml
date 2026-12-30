@@ -21,6 +21,7 @@ jobs:
             [[ $prompt_theme == pure ]] &&
             [[ $(fzf --version) == "$(mise config get -f mise/config.toml tools.fzf) "* ]] &&
             [[ $(node --version) == "v$(mise config get -f mise/config.toml tools.node)" ]] &&
+            [[ $(gh --version) == "gh version $(mise config get -f mise/config.toml tools.gh) "* ]] &&
             (( $+functions[fzf-history-widget] && $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] ))
           '
       - name: check podman and docker compose are installed
@@ -51,6 +52,7 @@ jobs:
             [[ $prompt_theme == pure ]] &&
             [[ $(fzf --version) == "$(mise config get -f mise/config.toml tools.fzf) "* ]] &&
             [[ $(node --version) == "v$(mise config get -f mise/config.toml tools.node)" ]] &&
+            [[ $(gh --version) == "gh version $(mise config get -f mise/config.toml tools.gh) "* ]] &&
             (( $+functions[fzf-history-widget] && $+functions[_zsh_autosuggest_start] && $+functions[_zsh_highlight] ))
           '
       - name: check podman and docker compose are installed
