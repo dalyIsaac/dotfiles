@@ -230,13 +230,6 @@ if [ -d /run/systemd/system ]; then
     echo "Couldn't restart the Podman service. Restart WSL to apply its config." >&2
 fi
 
-# Remove the link to Windows' gh that earlier versions of this config made.
-# Scripts that run without mise activated would otherwise still find it.
-gh_link="${HOME}/.local/bin/gh"
-if [ -L "$gh_link" ] && [ "$(basename "$(readlink "$gh_link")")" = gh.exe ]; then
-  rm "$gh_link"
-fi
-
 # Changing the login shell can need a password, so only do it if it isn't zsh
 # already, and don't treat a failure as fatal
 login_shell="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)"
