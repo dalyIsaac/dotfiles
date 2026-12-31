@@ -5,7 +5,7 @@ Ubuntu, or Fedora 42 or later, on WSL and dev containers.
 
 Installs zsh with the Pure prompt, autosuggestions and syntax highlighting, plus
 fzf, the GitHub CLI (`gh`), Node.js, Podman and Docker Compose, and configures git to sign commits with
-an SSH key and, on WSL, to use the Windows credential manager. On Fedora, also
+an SSH key and to log in to GitHub through `gh`. On Fedora, also
 installs what [Weka](https://github.com/dalyIsaac/weka)'s tests need: `make`, a
 C++ compiler, Python, `script`, fish, `which`, `ps` and `pgrep`. On Fedora 45,
 also installs OpenSSL 3, which VS Code needs to verify extension signatures.
@@ -37,10 +37,10 @@ The `docker` command runs Podman, through the `podman-docker` package.
 `install.sh` removes Docker's packages first, leaving its images and volumes on
 disk. It leaves alone a `docker` command that none of those packages provide.
 
-On WSL, HTTPS logins use
-[Git Credential Manager](https://github.com/git-ecosystem/git-credential-manager)
-from [Git for Windows](https://gitforwindows.org/), installed in
-`C:\Program Files\Git`.
+Outside dev containers and Codespaces, git gets its `github.com` and
+`gist.github.com` logins from `gh`, so run `gh auth login` before using HTTPS
+remotes. Git doesn't use the Windows credential manager. Other hosts have no
+credential helper.
 
 [`gh`](https://cli.github.com) runs inside WSL or the dev container, not on
 Windows. On WSL, run `gh auth login` once, and in a dev container, again after a
