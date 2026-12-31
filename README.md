@@ -60,7 +60,6 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 | `~/.gitconfig` | rendered from template | `.gitconfig` in the backup directory, if changed |
 | `~/.config/mise/{config.toml,mise.lock}` | symlinks into the repo | `.config/mise/` in the backup directory |
 | `~/.local/bin/mise` | installed or replaced to match the pin | none |
-| `~/.local/bin/gh` | removed, if it links to `gh.exe` | none |
 | Docker packages | removed | images and volumes stay in `/var/lib/docker` |
 | `/etc/containers/nodocker` | created when `podman-docker` is installed | n/a |
 | `podman.socket` | enabled, if systemd is running | n/a |
