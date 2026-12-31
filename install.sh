@@ -131,12 +131,31 @@ if [ "$script_dir" != "$(cd -P -- "${HOME}/.dotfiles" 2>/dev/null && pwd -P)" ];
   ln -sfn "$script_dir" "${HOME}/.dotfiles"
 fi
 
+# Files that this script replaces are saved here, under their paths relative to
+# the home directory. Only the latest backup of each is kept.
+backup_dir="${XDG_STATE_HOME:-${HOME}/.local/state}/dotfiles/backups"
+mkdir -p "${backup_dir}/.config/mise"
+
+# Move a file from the home directory to the backup directory
+back_up() {
+  # A relative link would break in the backup directory, so make it absolute
+  if [ -L "${HOME}/$1" ]; then
+    link="$(readlink "${HOME}/$1")"
+    case "$link" in
+      /*) ;;
+      *) ln -sfn "$(dirname "${HOME}/$1")/${link}" "${HOME}/$1" ;;
+    esac
+  fi
+  mv -f "${HOME}/$1" "${backup_dir}/$1"
+  echo "Your previous ~/$1 is saved as ${backup_dir}/$1" >&2
+}
+
 # Use this repo's config and lockfile as the global mise config
 mkdir -p "${HOME}/.config/mise"
 for file in config.toml mise.lock; do
   target="${HOME}/.config/mise/${file}"
   if [ -e "$target" ] && [ ! -L "$target" ]; then
-    mv "$target" "${target}.bak"
+    back_up ".config/mise/${file}"
   fi
   ln -sfn "${HOME}/.dotfiles/mise/${file}" "$target"
 done
@@ -145,25 +164,47 @@ done
 [ -e "${HOME}/.zshrc.local" ] || [ -L "${HOME}/.zshrc.local" ] ||
   echo "# Settings for this machine only, sourced by ~/.zshrc" >"${HOME}/.zshrc.local"
 
+# Link ~/.zshrc here, because mise would keep every backup of the file it
+# replaces
+zshrc="${HOME}/.zshrc"
+if [ -d "$zshrc" ] && [ ! -L "$zshrc" ]; then
+  echo "${zshrc} is a directory. Move it, then run this again." >&2
+  exit 1
+fi
+if [ ! "$zshrc" -ef "${HOME}/.dotfiles/dotfiles/zshrc" ]; then
+  if [ -f "$zshrc" ] || [ -L "$zshrc" ]; then
+    back_up .zshrc
+  fi
+  ln -s "${HOME}/.dotfiles/dotfiles/zshrc" "$zshrc"
+fi
+
 # ~/.gitconfig is generated from a template, which mise overwrites without a
 # backup, so keep a copy if this run changes it, even if the run fails
 gitconfig="${HOME}/.gitconfig"
-backup=""
-report_backup() {
-  [ -n "$backup" ] || return 0
-  if cmp -s "$backup" "$gitconfig"; then
-    rm -f "$backup"
+previous_gitconfig=""
+copied=""
+keep_gitconfig_backup() {
+  [ -n "$previous_gitconfig" ] || return 0
+  # An incomplete copy must not replace the last backup
+  if [ -z "$copied" ] || cmp -s "$previous_gitconfig" "$gitconfig"; then
+    rm -f "$previous_gitconfig"
   else
-    echo "Your previous ~/.gitconfig is saved as ${backup}" >&2
+    mv -f "$previous_gitconfig" "${backup_dir}/.gitconfig"
+    echo "Your previous ~/.gitconfig is saved as ${backup_dir}/.gitconfig" >&2
   fi
 }
-trap report_backup EXIT
+trap keep_gitconfig_backup EXIT
+# Some shells, such as dash, skip the EXIT trap when a signal kills the script
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 if [ -f "$gitconfig" ]; then
-  backup="$(mktemp "${gitconfig}.bak.XXXXXX")"
-  cp "$gitconfig" "$backup"
+  previous_gitconfig="$(mktemp "${backup_dir}/.gitconfig.XXXXXX")"
+  cp "$gitconfig" "$previous_gitconfig"
+  copied=1
 fi
 
-# --force-dotfiles replaces existing files such as ~/.zshrc, keeping backups.
+# --force-dotfiles replaces existing files that are in the way.
 # --skip-dirty leaves a plugin with local changes as it is.
 "$mise" bootstrap --yes --force-dotfiles --skip-dirty --skip user
 
