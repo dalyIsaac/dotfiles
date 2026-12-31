@@ -9,8 +9,16 @@
 [gpg]
 	format = ssh
 {% if not env.REMOTE_CONTAINERS and not env.CODESPACES %}
-[credential]
-	helper = /mnt/c/Program\\ Files/Git/ucrt64/bin/git-credential-manager.exe
+[credential "https://github.com"]
+	# The empty helper drops any helper set earlier. The shim is for programs
+	# without mise activated, such as VS Code.
+	helper =
+	helper = "!f() { g=$HOME/.local/share/mise/shims/gh; [ -x $g ] || g=gh; $g auth git-credential $1; }; f"
+[credential "https://gist.github.com"]
+	# The empty helper drops any helper set earlier. The shim is for programs
+	# without mise activated, such as VS Code.
+	helper =
+	helper = "!f() { g=$HOME/.local/share/mise/shims/gh; [ -x $g ] || g=gh; $g auth git-credential $1; }; f"
 [gpg "ssh"]
 	program = /mnt/c/Users/dalyisaac/AppData/Local/Microsoft/WindowsApps/op-ssh-sign-wsl.exe
 {% endif %}
