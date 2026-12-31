@@ -55,10 +55,10 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 
 | Path | Effect | Previous file |
 |---|---|---|
-| `~/.zshrc` | symlink to `dotfiles/zshrc` | `~/.local/state/mise/dotfiles-backups/` |
+| `~/.zshrc` | symlink to `dotfiles/zshrc` | `.zshrc` in the backup directory |
 | `~/.zshrc.local` | created, if missing | kept |
-| `~/.gitconfig` | rendered from template | `~/.gitconfig.bak.*`, if changed |
-| `~/.config/mise/{config.toml,mise.lock}` | symlinks into the repo | `*.bak` |
+| `~/.gitconfig` | rendered from template | `.gitconfig` in the backup directory, if changed |
+| `~/.config/mise/{config.toml,mise.lock}` | symlinks into the repo | `.config/mise/` in the backup directory |
 | `~/.local/bin/mise` | installed or replaced to match the pin | none |
 | `~/.local/bin/gh` | removed, if it links to `gh.exe` | none |
 | Docker packages | removed | images and volumes stay in `/var/lib/docker` |
@@ -68,6 +68,9 @@ WSL signing requires 1Password for Windows 8.11.18+ with its
 | `~/.config/containers/containers.conf.d/50-dotfiles.conf` | written | overwritten |
 | `~/.dotfiles` | symlink to the repo, if cloned elsewhere | n/a |
 | Login shell | set to zsh; failure is non-fatal | n/a |
+
+The backup directory is `~/.local/state/dotfiles/backups/`, or under
+`$XDG_STATE_HOME` if that's set. It keeps only the latest backup of each file.
 
 ## Updating a machine
 

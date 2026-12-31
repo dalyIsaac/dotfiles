@@ -37,6 +37,20 @@ jobs:
           getent passwd "$(id -un)" | grep -q '/zsh$'
       - name: install again
         run: ./install.sh
+      - name: check only the latest backups are kept
+        run: |
+          backups="$HOME/.local/state/dotfiles/backups"
+          for n in 1 2; do
+            rm "$HOME/.zshrc"
+            echo "# zshrc $n" >"$HOME/.zshrc"
+            echo "# gitconfig $n" >"$HOME/.gitconfig"
+            ./install.sh
+          done
+          ./install.sh
+          grep -qx '# zshrc 2' "$backups/.zshrc"
+          grep -qx '# gitconfig 2' "$backups/.gitconfig"
+          test "$(find "$backups" -type f | wc -l)" -eq 2
+          test ! -e "$HOME/.local/state/mise/dotfiles-backups"
 
   fedora:
     runs-on: ubuntu-latest
