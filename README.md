@@ -138,8 +138,9 @@ the tools, zsh plugins, mise and CI dependencies. It needs the
 |---|---|
 | `Ctrl-R` | history search |
 | `Ctrl-T` | file search |
-| `Ctrl-Backspace` | delete previous word |
-| `Ctrl-Delete` | delete next word |
+| `Ctrl-Left` / `Ctrl-Right` | move by word, stopping at punctuation as VS Code does |
+| `Ctrl-Backspace` | delete previous word, likewise |
+| `Ctrl-Delete` | delete next word, likewise |
 | `**<Tab>` | fuzzy completion |
 | `Up` / `Down` | prefix history search |
 | `Right` | accept suggestion |

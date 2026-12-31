@@ -19,15 +19,118 @@ zle -N down-line-or-beginning-search
 bindkey '^[[A' up-line-or-beginning-search '^[OA' up-line-or-beginning-search
 bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
 
-# Home, End, Delete, Ctrl-Left and Ctrl-Right
+# Home, End and Delete
 bindkey '^[[H' beginning-of-line '^[OH' beginning-of-line '^[[1~' beginning-of-line
 bindkey '^[[F' end-of-line '^[OF' end-of-line '^[[4~' end-of-line
 bindkey '^[[3~' delete-char
-bindkey '^[[1;5D' backward-word '^[[1;5C' forward-word
+
+# Ctrl-Left, Ctrl-Right, Ctrl-Backspace and Ctrl-Delete stop where VS Code does.
+# A word is a run of punctuation, or a run of anything else but whitespace.
+_word_punctuation='`~!@#$%^&*()-=+[{]}\|;:'\''",.<>/?'
+
+# Sets REPLY to the kind of the character at $1 in BUFFER, counting from 1
+_char_kind() {
+  local c=$BUFFER[$1]
+  if [[ -z $c || $c == [[:space:]] ]]; then REPLY=space
+  elif [[ $_word_punctuation == *"$c"* ]]; then REPLY=punctuation
+  else REPLY=word
+  fi
+}
+
+# Sets REPLY to where the word before position $1 starts, skipping any
+# characters before it that match the pattern $2
+_word_start() {
+  integer i=$1
+  local kind
+  while (( i > 0 )) && [[ $BUFFER[i] == ${~2} ]]; do (( i-- )); done
+  _char_kind $i; kind=$REPLY
+  while [[ $kind != space ]] && (( i > 0 )); do
+    _char_kind $i
+    [[ $REPLY == $kind ]] || break
+    (( i-- ))
+  done
+  REPLY=$i
+}
+
+# Sets REPLY to where the word after position $1 ends, likewise
+_word_end() {
+  integer i=$1 n=$#BUFFER
+  local kind
+  while (( i < n )) && [[ $BUFFER[i+1] == ${~2} ]]; do (( i++ )); done
+  _char_kind $(( i + 1 )); kind=$REPLY
+  while [[ $kind != space ]] && (( i < n )); do
+    _char_kind $(( i + 1 ))
+    [[ $REPLY == $kind ]] || break
+    (( i++ ))
+  done
+  REPLY=$i
+}
+
+# Succeeds if a lone punctuation character followed by a word lies between
+# positions $1 and $2. Moving the cursor steps over it, as in foo.bar.
+_lone_punctuation() {
+  (( $2 - $1 == 1 )) || return
+  _char_kind $2
+  [[ $REPLY == punctuation ]] || return
+  _char_kind $(( $2 + 1 ))
+  [[ $REPLY == word ]]
+}
+
+vscode-backward-word() {
+  _word_start $CURSOR '[[:space:]]'
+  integer start=$REPLY
+  _word_end $start '[[:space:]]'
+  _lone_punctuation $start $REPLY && _word_start $start '[[:space:]]' || REPLY=$start
+  CURSOR=$REPLY
+}
+
+vscode-forward-word() {
+  _word_end $CURSOR '[[:space:]]'
+  integer end=$REPLY
+  _word_start $end '[[:space:]]'
+  _lone_punctuation $REPLY $end && _word_end $end '[[:space:]]' || REPLY=$end
+  CURSOR=$REPLY
+}
+
+# Deleting takes two or more spaces on their own, and stops at a line break
+vscode-backward-kill-word() {
+  if [[ $LBUFFER == *$'\n' ]]; then
+    REPLY=$(( CURSOR - 1 ))
+  elif [[ $LBUFFER == *[[:blank:]][[:blank:]] ]]; then
+    REPLY=$CURSOR
+    while [[ $BUFFER[REPLY] == [[:blank:]] ]]; do (( REPLY-- )); done
+  else
+    _word_start $CURSOR '[[:blank:]]'
+  fi
+  MARK=$REPLY
+  zle kill-region
+  zle -f kill
+}
+
+vscode-kill-word() {
+  if [[ $RBUFFER == $'\n'* ]]; then
+    REPLY=$(( CURSOR + 1 ))
+    while [[ $BUFFER[REPLY+1] == [[:blank:]] ]]; do (( REPLY++ )); done
+  elif [[ $RBUFFER == [[:blank:]][[:blank:]]* ]]; then
+    REPLY=$CURSOR
+    while [[ $BUFFER[REPLY+1] == [[:blank:]] ]]; do (( REPLY++ )); done
+  else
+    _word_end $CURSOR '[[:blank:]]'
+  fi
+  MARK=$REPLY
+  zle kill-region
+  zle -f kill
+}
+
+zle -N vscode-backward-word
+zle -N vscode-forward-word
+zle -N vscode-backward-kill-word
+zle -N vscode-kill-word
+bindkey '^[[1;5D' vscode-backward-word '^[[1;5C' vscode-forward-word
 # Ctrl-Backspace, which Windows Terminal and VS Code send as ^H
-bindkey '^H' backward-kill-word
+bindkey '^H' vscode-backward-kill-word
 # Ctrl-Delete
-bindkey '^[[3;5~' kill-word
+bindkey '^[[3;5~' vscode-kill-word
 
 # Completion: arrow-key menu, lowercase also matches uppercase
 autoload -Uz compinit && compinit
@@ -48,6 +151,8 @@ fi
 
 if [[ -r ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
   source ~/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh
+  # Ctrl-Right accepts the suggestion one word at a time
+  ZSH_AUTOSUGGEST_PARTIAL_ACCEPT_WIDGETS+=(vscode-forward-word)
   ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE="fg=#ff00ff,bg=cyan,bold,underline"
 fi
 
