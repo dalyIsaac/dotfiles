@@ -26,6 +26,8 @@ bindkey '^[[3~' delete-char
 bindkey '^[[1;5D' backward-word '^[[1;5C' forward-word
 # Ctrl-Backspace, which Windows Terminal and VS Code send as ^H
 bindkey '^H' backward-kill-word
+# Ctrl-Delete
+bindkey '^[[3;5~' kill-word
 
 # Completion: arrow-key menu, lowercase also matches uppercase
 autoload -Uz compinit && compinit
